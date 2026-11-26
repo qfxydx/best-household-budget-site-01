@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HearthLedger — November 2026 Overview</title>
+<meta name="description" content="HearthLedger — a household budget site for the Morales-Chen household. Track income and spending, mind eight envelopes, and finish November $178 under budget.">
+<link rel="stylesheet" href="styles.css">
+<script src="seed.js" defer></script>
+<script src="store.js" defer></script>
+<script src="charts.js" defer></script>
+<script src="router.js" defer></script>
+<script src="ui.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="Primary">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/></svg></span>
+      <span class="brand-name">HearthLedger</span>
+      <span class="brand-sub" data-shell-name>Morales-Chen Household</span>
+    </div>
+    <nav class="side-nav" aria-label="Sections">
+      <a href="#overview" data-route="overview">Overview</a>
+      <a href="#transactions" data-route="transactions">Transactions</a>
+      <a href="#budgets" data-route="budgets">Budgets</a>
+      <a href="#reports" data-route="reports">Reports</a>
+      <a href="#settings" data-route="settings">Settings</a>
+    </nav>
+    <div class="side-foot">
+      <span class="month-pill" data-shell-month>November 2026</span>
+      <button class="btn primary block" type="button" data-action="add-tx">+ Add Transaction</button>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/></svg></span>
+    <span class="brand-name">HearthLedger</span>
+    <span class="month-pill" data-shell-month>November 2026</span>
+    <button class="btn primary mini" type="button" data-action="add-tx">+ Add</button>
+  </header>
+
+  <main class="content">
+    <div id="view"></div>
+    <footer class="site-foot">
+      <p>HearthLedger &middot; <span data-shell-name>Morales-Chen Household</span> &middot; November 2026 &middot; Your data stays in this browser only.</p>
+    </footer>
+  </main>
+
+  <nav class="tabbar" aria-label="Sections">
+    <a href="#overview" data-route="overview">Overview</a>
+    <a href="#transactions" data-route="transactions">Transactions</a>
+    <a href="#budgets" data-route="budgets">Budgets</a>
+    <a href="#reports" data-route="reports">Reports</a>
+    <a href="#settings" data-route="settings">Settings</a>
+  </nav>
+</div>
+
+<div id="toast-root" aria-live="polite"></div>
+<noscript><p style="padding:24px;font-family:sans-serif">HearthLedger needs JavaScript to run. Please enable it and reload.</p></noscript>
+</body>
+</html>
