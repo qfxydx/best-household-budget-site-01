@@ -497,7 +497,7 @@ HL.views.overview = function () {
   }).join("");
   return header +
     '<div class="kpi-grid">' + HL.views._kpiCards(t) + '</div>' +
-    '<div class="cols-60-40"><section class="card"><h2>Budget vs Actual</h2>' + HL.charts.cashflowBar(t.income, t.spending, t.savings) + HL.charts.budgetBars(stats) + '</section>' +
+    '<div class="cols-60-40"><section class="card"><div class="card-head"><h2>Budget vs Actual</h2><span class="cf-income-meta-head">of ' + HL.money(t.income) + ' income</span></div>' + HL.charts.cashflowBar(t.income, t.spending, t.savings) + HL.charts.budgetBars(stats) + '</section>' +
     '<section class="card"><h2>Spending Mix</h2>' + HL.charts.donut(stats, t.spending) +
     '<div class="recent-panel"><div class="card-head"><h3>Recent Transactions</h3><a class="link" href="#transactions">View all \u2192</a></div>' +
     '<ul class="recent-list">' + recent + '</ul></div></section></div>' +
@@ -506,9 +506,8 @@ HL.views.overview = function () {
 
 HL.views._kpiCards = function (t) {
   var goal = HL.store.state.household.savingsGoal || 0;
-  var delta = HL.moneySigned(t.goalDelta);
   var card1 = '<div class="kpi hero"><div class="hero-main"><span class="kpi-label">Net Savings</span><span class="kpi-value">' + HL.money(t.savings) + '</span>' +
-    '<span class="kpi-hero-pill">' + HL.pct(t.savingsRate, 2) + ' rate \u00b7 ' + delta + ' vs goal</span></div>' +
+    '<span class="kpi-hero-pill">' + HL.pct(t.savingsRate, 2) + ' savings rate</span></div>' +
     HL.views._savingsGoalBar(t, goal) + '</div>';
   var card2 = '<div class="kpi"><span class="kpi-label">Total Income</span><span class="kpi-value">' + HL.money(t.income) + '</span><span class="kpi-meta">' + t.incomeCount + ' deposits</span><span class="kpi-sub">Salaries + $400 freelance</span></div>';
   var card3 = '<div class="kpi"><span class="kpi-label">Total Spent</span><span class="kpi-value">' + HL.money(t.spending) + '</span><span class="kpi-meta">' + HL.pct(t.budgetUsedPct) + ' of budget</span><span class="kpi-sub">' + t.expenseCount + ' expenses</span></div>';
@@ -517,25 +516,30 @@ HL.views._kpiCards = function (t) {
 };
 
 // Savings-goal bar for the hero card's right half: live figures only
-// ($3,198 saved vs the $3,000 goal, +$198 marker). Inline SVG, no
-// invented monthly data — a sparkline would need figures we don't have.
+// ($3,000 goal, +$198 ahead, 106.6%). Inline SVG, no invented monthly
+// data — a sparkline would need figures we don't have. The desktop SVG
+// carries the goal once; on narrow phones (<=640px) it is hidden entirely
+// and .hero-goal-mobile takes its place, because the 180-unit SVG shrinks
+// to unreadable ~8px type and its label collides with the delta there.
 HL.views._savingsGoalBar = function (t, goal) {
   if (!goal || goal <= 0) return "";
-  var W = 180, H = 78;
+  var W = 180, H = 62;
   var scale = Math.ceil(Math.max(goal, t.savings) * 1.1 / 100) * 100;
   var fillW = Math.min(t.savings / scale * W, W);
   var tickX = goal / scale * W;
   var pctGoal = HL.pct(t.savings / goal * 100, 1);
+  var mobileFill = Math.min(t.savings / goal * 100, 100);
   return '<div class="hero-graphic"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Savings goal: ' + HL.money(t.savings) + ' saved of ' + HL.money(goal) + ' goal">' +
     '<text x="0" y="12" class="hero-svg-label">Savings goal</text>' +
-    '<text x="' + W + '" y="12" text-anchor="end" class="hero-svg-delta">' + HL.moneySigned(t.savings - goal) + '</text>' +
+    '<text x="' + W + '" y="12" text-anchor="end" class="hero-svg-delta">' + pctGoal + '</text>' +
     '<rect x="0" y="24" width="' + W + '" height="10" rx="5" fill="rgba(246,244,239,.18)"/>' +
     '<rect x="0" y="24" width="' + fillW.toFixed(1) + '" height="10" rx="5" fill="#D9EDE3"/>' +
     '<line x1="' + tickX.toFixed(1) + '" y1="20" x2="' + tickX.toFixed(1) + '" y2="38" stroke="#F6F4EF" stroke-width="2"/>' +
-    '<text x="0" y="58" class="hero-svg-saved">' + HL.money(t.savings) + ' saved</text>' +
-    '<text x="' + W + '" y="58" text-anchor="end" class="hero-svg-goal">Goal ' + HL.money(goal) + '</text>' +
-    '<text x="0" y="74" class="hero-svg-pct">' + pctGoal + ' of goal</text>' +
-    '</svg></div>';
+    '<text x="0" y="58" class="hero-svg-goal">' + HL.money(goal) + ' target</text>' +
+    '<text x="' + W + '" y="58" text-anchor="end" class="hero-svg-saved">' + HL.moneySigned(t.savings - goal) + ' ahead</text>' +
+    '</svg></div>' +
+    '<div class="hero-goal-mobile"><div class="hero-goal-track"><div class="hero-goal-fill" style="width:' + mobileFill.toFixed(1) + '%"></div></div>' +
+    '<div class="hero-goal-line">Goal ' + HL.money(goal) + ' \u00b7 ' + pctGoal + '</div></div>';
 };
 
 // One compact row for the Recent Transactions panel on Overview.

@@ -111,6 +111,11 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .link { font-weight: 600; text-decoration: none; }
 .link:hover { text-decoration: underline; }
 .linklike { background: none; border: 0; padding: 0; color: var(--accent-primary); font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+/* The X transactions link inside an envelope header must sit flush with
+   the first letter of the category title above it: a <button> in a column
+   flex container stretches full-width and centers its text by default,
+   which left every link randomly indented. */
+.env-head .linklike { padding-left: 0; text-align: left; align-self: flex-start; }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
 .field > span { color: var(--text-primary); }
 .field em { font-weight: 400; color: var(--text-secondary); font-style: normal; }
@@ -164,7 +169,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .hero-svg-delta { font-family: var(--font-body); font-size: 11px; font-weight: 700; fill: #D9EDE3; }
 .hero-svg-saved { font-family: var(--font-body); font-size: 12px; font-weight: 600; fill: #F6F4EF; }
 .hero-svg-goal { font-family: var(--font-body); font-size: 12px; fill: rgba(246, 244, 239, .72); }
-.hero-svg-pct { font-family: var(--font-body); font-size: 11px; fill: rgba(246, 244, 239, .6); }
+/* Phone-only goal bar: hidden on desktop, where the SVG above carries it. */
+.hero-goal-mobile { display: none; }
 .kpi.hero .kpi-label { color: rgba(246, 244, 239, .72); }
 .kpi.hero .kpi-value { font-size: 36px; color: #FFFDF6; }
 .kpi-hero-pill {
@@ -213,6 +219,10 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .cf-save { background: var(--accent-primary); }
 .cf-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
 .cf-legend .cf-income-meta { margin-left: auto; }
+/* The "of $X income" meta also exists in the Budget vs Actual card head,
+   but only phones show it there (see the 959px block): on desktop it stays
+   in the legend, so the #1-caliber cover shot is untouched. */
+.cf-income-meta-head { display: none; }
 .cf-legend .sw, .var-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .sw.spend { background: #8C6D51; }
 .sw.save { background: var(--accent-primary); }
@@ -251,9 +261,9 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .ledger { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .ledger th {
   text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
-  color: var(--text-secondary); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border-hairline);
+  color: var(--text-secondary); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--border-hairline);
 }
-.ledger td { padding: 10px 8px; border-bottom: 1px solid var(--bg-subtle); vertical-align: middle; }
+.ledger td { padding: 7px 8px; border-bottom: 1px solid var(--bg-subtle); vertical-align: middle; }
 .ledger td.acct { white-space: nowrap; }
 /* The row being edited in the drawer: sage tint + a 3px forest-green
    bar on its left edge (inset shadow so the row never shifts). */
@@ -276,9 +286,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .empty-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
 /* ---------- transactions filters / summary ---------- */
-.summary-strip { display: flex; flex-wrap: wrap; gap: 8px 24px; background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-card); padding: 12px 20px; font-size: 13.5px; color: var(--text-secondary); }
+.summary-strip { display: flex; flex-wrap: wrap; gap: 8px 24px; background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-card); padding: 10px 20px; font-size: 13.5px; color: var(--text-secondary); }
 .summary-strip strong { color: var(--text-primary); }
-.filters { display: flex; flex-direction: column; gap: 12px; }
+.filters { display: flex; flex-direction: column; gap: 10px; }
+/* Tight filter card so the 7th ledger row (Elena Morales, +$400.00 Income)
+   fits fully inside the 1280x800 frame with the edit drawer open. */
+.filters.card { padding-top: 8px; padding-bottom: 8px; }
 .filter-search { flex: 1; min-width: 0; }
 .filter-search input { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--border-hairline); border-radius: var(--radius-control); background: var(--bg-surface); }
 .filter-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
@@ -300,12 +313,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
    + transactions link on the left, status pill pinned top-right, never
    wrapping under the title — so $X of $Y and the progress bar sit at the
    exact same Y across every card in a row. */
-.env-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: nowrap; height: 60px; min-height: 60px; }
+.env-head { display: flex; align-items: flex-start; gap: 8px; flex-wrap: nowrap; height: 60px; min-height: 60px; }
 .env-head > div { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
 .env-head h3 { line-height: 1.25; }
 .env-icon { width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .env-head .pill { margin-left: auto; flex-shrink: 0; }
-.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .pill.over { background: var(--danger-tint); color: var(--status-danger); }
 .pill.target { background: var(--accent-tint); color: var(--status-positive); }
 .pill.under { background: var(--bg-subtle); color: var(--text-secondary); }
@@ -404,6 +417,11 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
      card padding + heading margin). */
   .cashflow { margin-bottom: 4px; }
   .cf-legend { margin-top: 4px; }
+  /* Gap 5 (mobile): the "of $9,420.00 income" meta moves from the legend's
+     orphaned second line into the Budget vs Actual card head, right-aligned
+     opposite the title — so the legend is one line and ~18px is freed. */
+  .cf-income-meta-head { display: inline; font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+  .cf-legend .cf-income-meta { display: none; }
   .bbar-list { gap: 0; }
   /* Compact phone top bar: brand + month pill + Add only; the five nav
      tabs live in the bottom tab bar, so .top-nav stays hidden here. */
@@ -470,6 +488,29 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
   .kpi.hero .kpi-value { font-size: 26px; }
   .page-actions { width: 100%; }
   .page-actions .btn { flex: 1; }
+}
+
+/* ---------- narrow phones (<=640px): hero goal stack + density ---------- */
+/* Gap 1: the desktop hero SVG cannot sit beside the figure here — at 390px
+   it shrinks to ~8px type and SAVINGS GOAL collides with +$198.00. Stack
+   the goal below the pill as one full-width bar + one 11px line instead.
+   The stack costs ~40px of hero height, so this block also tightens phone
+   density (hero padding, grid/view gaps, cashflow + bar margins) to hold
+   all 5 budget rows above the 60px tab bar. */
+@media (max-width: 640px) {
+  .kpi.hero { flex-direction: column; align-items: stretch; gap: 12px; padding: 8px 12px; }
+  .hero-graphic { display: none; }
+  .hero-goal-mobile { display: block; }
+  .hero-goal-track { height: 8px; background: rgba(246, 244, 239, .18); border-radius: 999px; overflow: hidden; }
+  .hero-goal-fill { height: 100%; background: #D9EDE3; border-radius: 999px; }
+  .hero-goal-line { margin-top: 4px; font-size: 11px; font-weight: 600; color: rgba(246, 244, 239, .85); }
+  .kpi-grid { gap: 8px; }
+  #view { gap: 6px; }
+  .content { padding-top: 10px; }
+  .cashflow { margin-bottom: 2px; }
+  .cf-legend { margin-top: 2px; }
+  .bbar-head { margin-bottom: 1px; }
+  .bbar-foot { margin-top: 0; }
 }
 
 /* ---------- print ---------- */
