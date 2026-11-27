@@ -116,6 +116,7 @@ HL.ui = {
     if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
     document.body.classList.remove("modal-open");
     document.body.classList.remove("drawer-open");
+    document.querySelectorAll("tr.row-editing").forEach(function (r) { r.classList.remove("row-editing"); });
     if (this._escHandler) { document.removeEventListener("keydown", this._escHandler); this._escHandler = null; }
   },
 
@@ -166,14 +167,19 @@ HL.ui = {
       ]
     });
     var updatePreview = function () { HL.ui.updateTxPreview(m.body, existing); };
+    // Highlight the ledger row being edited so the drawer and the row are
+    // visibly linked; closeModal() removes the class again.
+    if (isEdit) {
+      var editedRow = document.querySelector('tr[data-tx-id="' + existing.id + '"]');
+      if (editedRow) editedRow.classList.add('row-editing');
+    }
     ["f-type", "f-amount", "f-cat"].forEach(function (id) {
       var el = m.body.querySelector("#" + id);
       if (el) el.addEventListener("input", updatePreview);
       if (el) el.addEventListener("change", updatePreview);
     });
     var typeSel = m.body.querySelector("#f-type");
-    var catSel = m.body.querySelector("#f-cat");
-    var syncCat = function () {
+    var catSel = m.body.querySelector("#f-cat");    var syncCat = function () {
       var isIncome = typeSel.value === "income";
       catSel.disabled = isIncome;
       var hint = m.body.querySelector("#f-cat-hint");
@@ -446,7 +452,7 @@ HL.ui = {
   // ---- filters ----
   filtersActive: function () {
     var f = this.filters;
-    return !!(f.search || f.type !== "all" || f.category !== "all" || f.member !== "all" || f.week !== "all");
+    return !!(f.search || f.type !== "all" || f.category !== "all" || f.member !== "all" || f.week !== "all" || f.sort !== "date-desc");
   },
 
   clearFilters: function () {
@@ -464,7 +470,8 @@ HL.views.overview = function () {
   var h = HL.store.state.household;
   var header =
     '<div class="page-head"><div><h1>' + HL.escapeHtml(h.monthLabel) + ' Overview</h1>' +
-    '<p class="page-sub">' + HL.escapeHtml(h.name) + ' \u00b7 ' + HL.money(t.budgetRemaining) + ' under budget</p></div></div>';
+    '<p class="page-sub">' + HL.escapeHtml(h.name) + ' \u00b7 ' + HL.money(t.budgetRemaining) + ' under budget</p></div>' +
+    '<div class="page-actions"><span class="pacing-pill">Day 27 of 30 \u00b7 90% of month</span></div></div>';
   // Export lives in Settings now (Data & Backups); the overview header
   // stays clean so the mobile first screen holds the three budget bars.
   if (t.txCount === 0) {
@@ -500,12 +507,35 @@ HL.views.overview = function () {
 HL.views._kpiCards = function (t) {
   var goal = HL.store.state.household.savingsGoal || 0;
   var delta = HL.moneySigned(t.goalDelta);
-  var card1 = '<div class="kpi hero"><span class="kpi-label">Net Savings</span><span class="kpi-value">' + HL.money(t.savings) + '</span>' +
-    '<span class="kpi-hero-pill">' + HL.pct(t.savingsRate, 2) + ' rate \u00b7 ' + delta + ' vs goal</span></div>';
+  var card1 = '<div class="kpi hero"><div class="hero-main"><span class="kpi-label">Net Savings</span><span class="kpi-value">' + HL.money(t.savings) + '</span>' +
+    '<span class="kpi-hero-pill">' + HL.pct(t.savingsRate, 2) + ' rate \u00b7 ' + delta + ' vs goal</span></div>' +
+    HL.views._savingsGoalBar(t, goal) + '</div>';
   var card2 = '<div class="kpi"><span class="kpi-label">Total Income</span><span class="kpi-value">' + HL.money(t.income) + '</span><span class="kpi-meta">' + t.incomeCount + ' deposits</span><span class="kpi-sub">Salaries + $400 freelance</span></div>';
   var card3 = '<div class="kpi"><span class="kpi-label">Total Spent</span><span class="kpi-value">' + HL.money(t.spending) + '</span><span class="kpi-meta">' + HL.pct(t.budgetUsedPct) + ' of budget</span><span class="kpi-sub">' + t.expenseCount + ' expenses</span></div>';
-  var card4 = '<div class="kpi"><span class="kpi-label">Budget Remaining</span><span class="kpi-value ' + (t.budgetRemaining < 0 ? "neg" : "pos") + '">' + HL.money(t.budgetRemaining) + '</span><span class="kpi-meta">' + (t.budgetRemaining < 0 ? "Over budget" : "Under budget") + '</span><span class="kpi-sub">of ' + HL.money(t.budgetTotal) + ' planned</span></div>';
+  var card4 = '<div class="kpi"><span class="kpi-label">Remaining</span><span class="kpi-value ' + (t.budgetRemaining < 0 ? "neg" : "pos") + '">' + HL.money(t.budgetRemaining) + '</span><span class="kpi-meta">' + (t.budgetRemaining < 0 ? "Over budget" : "Under budget") + '</span><span class="kpi-sub">of ' + HL.money(t.budgetTotal) + ' planned</span></div>';
   return card1 + card2 + card3 + card4;
+};
+
+// Savings-goal bar for the hero card's right half: live figures only
+// ($3,198 saved vs the $3,000 goal, +$198 marker). Inline SVG, no
+// invented monthly data — a sparkline would need figures we don't have.
+HL.views._savingsGoalBar = function (t, goal) {
+  if (!goal || goal <= 0) return "";
+  var W = 180, H = 78;
+  var scale = Math.ceil(Math.max(goal, t.savings) * 1.1 / 100) * 100;
+  var fillW = Math.min(t.savings / scale * W, W);
+  var tickX = goal / scale * W;
+  var pctGoal = HL.pct(t.savings / goal * 100, 1);
+  return '<div class="hero-graphic"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Savings goal: ' + HL.money(t.savings) + ' saved of ' + HL.money(goal) + ' goal">' +
+    '<text x="0" y="12" class="hero-svg-label">Savings goal</text>' +
+    '<text x="' + W + '" y="12" text-anchor="end" class="hero-svg-delta">' + HL.moneySigned(t.savings - goal) + '</text>' +
+    '<rect x="0" y="24" width="' + W + '" height="10" rx="5" fill="rgba(246,244,239,.18)"/>' +
+    '<rect x="0" y="24" width="' + fillW.toFixed(1) + '" height="10" rx="5" fill="#D9EDE3"/>' +
+    '<line x1="' + tickX.toFixed(1) + '" y1="20" x2="' + tickX.toFixed(1) + '" y2="38" stroke="#F6F4EF" stroke-width="2"/>' +
+    '<text x="0" y="58" class="hero-svg-saved">' + HL.money(t.savings) + ' saved</text>' +
+    '<text x="' + W + '" y="58" text-anchor="end" class="hero-svg-goal">Goal ' + HL.money(goal) + '</text>' +
+    '<text x="0" y="74" class="hero-svg-pct">' + pctGoal + ' of goal</text>' +
+    '</svg></div>';
 };
 
 // One compact row for the Recent Transactions panel on Overview.
@@ -537,14 +567,14 @@ HL.views.transactions = function () {
   }).join("");
   var head = '<div class="page-head"><div><h1>Transactions</h1><p class="page-sub">' + HL.store.state.transactions.length + ' transactions \u00b7 ' + HL.escapeHtml(HL.store.state.household.monthLabel) + '</p></div></div>';
   var summary = '<div class="summary-strip"><span><strong>' + list.length + '</strong> shown</span><span>Inflow <strong class="pos">' + HL.money(inflow) + '</strong></span><span>Outflow <strong>' + HL.money(outflow) + '</strong></span><span>Net <strong class="' + (inflow - outflow < 0 ? "neg" : "pos") + '">' + HL.money(inflow - outflow) + '</strong></span></div>';
-  var filtersHtml = '<div class="filters card"><div class="filter-search"><input id="flt-search" type="search" placeholder="Search description, note, account, category\u2026" value="' + HL.escapeHtml(f.search) + '" aria-label="Search transactions"></div>' +
-    '<div class="filter-row">' +
-    '<label>Type <select id="flt-type"><option value="all">All types</option><option value="expense"' + (f.type === "expense" ? " selected" : "") + '>Expenses</option><option value="income"' + (f.type === "income" ? " selected" : "") + '>Income</option></select></label>' +
-    '<label>Category <select id="flt-cat">' + catOptions + '</select></label>' +
-    '<label>Member <select id="flt-member">' + memberOptions + '</select></label>' +
-    '<label>Date range <select id="flt-week">' + weekOptions + '</select></label>' +
-    '<label>Sort <select id="flt-sort">' + sortOptions + '</select></label>' +
-    '<button class="btn secondary" type="button" data-action="clear-filters"' + (HL.ui.filtersActive() ? "" : " hidden") + '>Clear Filters</button>' +
+  var filtersHtml = '<div class="filters card"><div class="filter-row filter-row-top"><div class="filter-search"><input id="flt-search" type="search" placeholder="Search description, note, account, category\u2026" value="' + HL.escapeHtml(f.search) + '" aria-label="Search transactions"></div>' +
+    '<button class="btn secondary" type="button" data-action="clear-filters"' + (HL.ui.filtersActive() ? "" : " hidden") + '>Clear Filters</button></div>' +
+    '<div class="filter-row filter-selects">' +
+    '<select id="flt-type" aria-label="Type"><option value="all">All types</option><option value="expense"' + (f.type === "expense" ? " selected" : "") + '>Expenses</option><option value="income"' + (f.type === "income" ? " selected" : "") + '>Income</option></select>' +
+    '<select id="flt-cat" aria-label="Category">' + catOptions + '</select>' +
+    '<select id="flt-member" aria-label="Member">' + memberOptions + '</select>' +
+    '<select id="flt-week" aria-label="Date range">' + weekOptions + '</select>' +
+    '<select id="flt-sort" aria-label="Sort">' + sortOptions + '</select>' +
     '</div></div>';
   var body;
   if (list.length === 0) {
@@ -556,7 +586,7 @@ HL.views.transactions = function () {
         var catCell = tx.type === "income"
           ? '<span class="cat-badge income">Income</span>'
           : '<span class="cat-badge" style="--cat:' + (cat ? cat.color : "#56635B") + '"><span class="dot" style="background:' + (cat ? cat.color : "#56635B") + '"></span>' + HL.escapeHtml(cat ? cat.name : "Uncategorized") + '</span>';
-        return '<tr><td class="date">' + HL.shortDate(tx.date) + '</td><td class="desc">' + HL.escapeHtml(tx.description) + (tx.note ? '<span class="note">' + HL.escapeHtml(tx.note) + '</span>' : '') + '</td><td>' + catCell + '</td><td>' + HL.escapeHtml(tx.member) + '</td><td>' + HL.escapeHtml(tx.account) + '</td><td class="num ' + tx.type + '">' + (tx.type === "income" ? "+" : "\u2212") + HL.money(tx.amount) + '</td><td class="row-actions"><button class="btn mini" type="button" data-action="edit-tx" data-id="' + tx.id + '">Edit</button> <button class="btn mini danger-text" type="button" data-action="delete-tx" data-id="' + tx.id + '">Delete</button></td></tr>';
+        return '<tr data-tx-id="' + tx.id + '"><td class="date">' + HL.shortDate(tx.date) + '</td><td class="desc">' + HL.escapeHtml(tx.description) + (tx.note ? '<span class="note">' + HL.escapeHtml(tx.note) + '</span>' : '') + '</td><td>' + catCell + '</td><td>' + HL.escapeHtml(tx.member) + '</td><td class="acct">' + HL.escapeHtml(tx.account) + '</td><td class="num ' + tx.type + '">' + (tx.type === "income" ? "+" : "\u2212") + HL.money(tx.amount) + '</td><td class="row-actions"><button class="btn mini" type="button" data-action="edit-tx" data-id="' + tx.id + '">Edit</button> <button class="btn mini danger-text" type="button" data-action="delete-tx" data-id="' + tx.id + '">Delete</button></td></tr>';
       }).join("") + '</tbody></table></div>';
   }
   return head + summary + filtersHtml + body;
@@ -751,10 +781,14 @@ HL.ui.refreshLedgerBody = function () {
     var catCell = tx.type === "income"
       ? '<span class="cat-badge income">Income</span>'
       : '<span class="cat-badge" style="--cat:' + (cat ? cat.color : "#56635B") + '"><span class="dot" style="background:' + (cat ? cat.color : "#56635B") + '"></span>' + HL.escapeHtml(cat ? cat.name : "Uncategorized") + '</span>';
-    return '<tr><td class="date">' + HL.shortDate(tx.date) + '</td><td class="desc">' + HL.escapeHtml(tx.description) + (tx.note ? '<span class="note">' + HL.escapeHtml(tx.note) + '</span>' : '') + '</td><td>' + catCell + '</td><td>' + HL.escapeHtml(tx.member) + '</td><td>' + HL.escapeHtml(tx.account) + '</td><td class="num ' + tx.type + '">' + (tx.type === "income" ? "+" : "\u2212") + HL.money(tx.amount) + '</td><td class="row-actions"><button class="btn mini" type="button" data-action="edit-tx" data-id="' + tx.id + '">Edit</button> <button class="btn mini danger-text" type="button" data-action="delete-tx" data-id="' + tx.id + '">Delete</button></td></tr>';
+    return '<tr data-tx-id="' + tx.id + '"><td class="date">' + HL.shortDate(tx.date) + '</td><td class="desc">' + HL.escapeHtml(tx.description) + (tx.note ? '<span class="note">' + HL.escapeHtml(tx.note) + '</span>' : '') + '</td><td>' + catCell + '</td><td>' + HL.escapeHtml(tx.member) + '</td><td class="acct">' + HL.escapeHtml(tx.account) + '</td><td class="num ' + tx.type + '">' + (tx.type === "income" ? "+" : "\u2212") + HL.money(tx.amount) + '</td><td class="row-actions"><button class="btn mini" type="button" data-action="edit-tx" data-id="' + tx.id + '">Edit</button> <button class="btn mini danger-text" type="button" data-action="delete-tx" data-id="' + tx.id + '">Delete</button></td></tr>';
   }).join("");
   var tbody = card.querySelector("tbody");
   if (tbody) tbody.innerHTML = rows;
+  // Keep the Clear Filters button in sync while typing: it hides when no
+  // filter is active (the .btn display rule used to override [hidden]).
+  var clearBtn = document.querySelector('.filters [data-action="clear-filters"]');
+  if (clearBtn) clearBtn.hidden = !HL.ui.filtersActive();
 };
 
 HL.ui.saveBudget = function (id) {

@@ -33,15 +33,15 @@ HL.charts.donut = function (stats, total) {
     if (c.actual <= 0) return;
     var frac = c.actual / total;
     var len = Math.max(frac * circ - 2, 0.5);
-    segs += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + c.color + '" stroke-width="26" stroke-dasharray="' + len.toFixed(1) + ' ' + (circ - len).toFixed(1) + '" stroke-dashoffset="' + (-offset).toFixed(1) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>';
+    segs += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + c.color + '" stroke-width="30" stroke-dasharray="' + len.toFixed(1) + ' ' + (circ - len).toFixed(1) + '" stroke-dashoffset="' + (-offset).toFixed(1) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>';
     offset += frac * circ;
   });
   var legend = stats.filter(function (c) { return c.actual > 0; }).map(function (c) {
     return '<li><span class="dot" style="background:' + c.color + '"></span><span class="lg-name">' + HL.escapeHtml(c.name) + '</span><span class="lg-amt">' + HL.money(c.actual) + '</span><span class="lg-share">' + HL.pct(c.share) + '</span></li>';
   }).join("");
   return '<div class="donut-wrap"><svg class="donut" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Spending mix donut">' + segs +
-    '<text x="110" y="102" text-anchor="middle" class="donut-total">' + HL.money(total) + '</text>' +
-    '<text x="110" y="124" text-anchor="middle" class="donut-label">Total Spent</text></svg>' +
+    '<text x="110" y="106" text-anchor="middle" class="donut-total">' + HL.money(total) + '</text>' +
+    '<text x="110" y="130" text-anchor="middle" class="donut-label">Total Spent</text></svg>' +
     '<ul class="donut-legend">' + legend + '</ul></div>';
 };
 
@@ -77,7 +77,7 @@ HL.charts.cashflowBar = function (income, spending, savings) {
   return '<div class="cashflow"><div class="cf-track"><div class="cf-spend" style="width:' + spendPct.toFixed(1) + '%"></div><div class="cf-save" style="width:' + savePct.toFixed(1) + '%"></div></div>' +
     '<div class="cf-legend"><span><i class="sw spend"></i>Spent ' + HL.money(spending) + ' (' + HL.pct(spendPct) + ')</span>' +
     '<span><i class="sw save"></i>Saved ' + HL.money(savings) + ' (' + HL.pct(savePct) + ')</span>' +
-    '<span><i class="sw income"></i>Income ' + HL.money(income) + '</span></div></div>';
+    '<span class="cf-income-meta">of ' + HL.money(income) + ' income</span></div></div>';
 };
 
 // Hero surplus gauge: bullet gauge of spent vs budget cap. The label is a

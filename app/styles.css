@@ -73,6 +73,9 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 }
 .topbar .btn.primary { background: #F6F4EF; color: #144332; flex: none; }
 .topbar .btn.primary:hover { background: #fff; }
+/* The Add CTA is 34–36px so it matches the month pill and leaves ~10px
+   of clean dark-green breathing room above and below it in the 56px bar. */
+.topbar .btn.add-desktop, .topbar .btn.add-mobile { min-height: 0; height: 36px; padding: 0 14px; }
 .topbar .add-mobile { display: none; }
 .month-pill {
   display: inline-block; padding: 5px 12px;
@@ -98,6 +101,9 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .btn.danger { background: var(--status-danger); color: #fff; }
 .btn.danger:hover { background: #9E2F1F; }
 .btn.mini { min-height: 32px; padding: 5px 10px; font-size: 13px; }
+/* [hidden] must win over .btn's display: inline-flex, or Clear Filters
+   shows even when no filter is active. */
+.btn[hidden] { display: none; }
 .btn.block { width: 100%; }
 .btn.danger-text { color: var(--status-danger); background: transparent; }
 .btn.danger-text:hover { background: var(--danger-tint); }
@@ -131,6 +137,13 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .card-head h2 { margin-bottom: 0; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .page-sub { color: var(--text-secondary); margin-top: 2px; }
+/* Low-key pacing badge on the Overview header; same wording as the
+   pacing tick note on Budgets (Day 27 of 30). */
+.pacing-pill {
+  display: inline-block; padding: 5px 12px; border: 1px solid var(--border-hairline);
+  background: var(--bg-surface); border-radius: 999px; font-size: 12px; font-weight: 600;
+  color: var(--text-secondary); white-space: nowrap; align-self: center;
+}
 .page-actions { display: flex; gap: 10px; }
 .cols-60-40 { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
 .cols-60-40 > * { min-width: 0; }
@@ -140,7 +153,18 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
    three white cards, figure ~20% larger than its siblings, mint pill
    carrying the rate + goal delta. The old 97.2% gauge bar is gone (the
    figure already lives on the Total Spent card). */
-.kpi.hero { background: #144332; border-color: #144332; color: #F6F4EF; }
+.kpi.hero { background: #144332; border-color: #144332; color: #F6F4EF; flex-direction: row; align-items: center; gap: 14px; }
+.kpi.hero .kpi-label { color: rgba(246, 244, 239, .72); }
+.kpi.hero .kpi-value { font-size: 36px; color: #FFFDF6; }
+/* Left stack inside the hero; the goal bar fills the right ~45%. */
+.hero-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 0 1 auto; }
+.hero-graphic { flex: 1 1 120px; min-width: 110px; display: flex; align-items: center; }
+.hero-graphic svg { width: 100%; height: auto; display: block; }
+.hero-svg-label { font-family: var(--font-body); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; fill: rgba(246, 244, 239, .72); }
+.hero-svg-delta { font-family: var(--font-body); font-size: 11px; font-weight: 700; fill: #D9EDE3; }
+.hero-svg-saved { font-family: var(--font-body); font-size: 12px; font-weight: 600; fill: #F6F4EF; }
+.hero-svg-goal { font-family: var(--font-body); font-size: 12px; fill: rgba(246, 244, 239, .72); }
+.hero-svg-pct { font-family: var(--font-body); font-size: 11px; fill: rgba(246, 244, 239, .6); }
 .kpi.hero .kpi-label { color: rgba(246, 244, 239, .72); }
 .kpi.hero .kpi-value { font-size: 36px; color: #FFFDF6; }
 .kpi-hero-pill {
@@ -188,17 +212,17 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .cf-spend { background: #8C6D51; }
 .cf-save { background: var(--accent-primary); }
 .cf-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+.cf-legend .cf-income-meta { margin-left: auto; }
 .cf-legend .sw, .var-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .sw.spend { background: #8C6D51; }
 .sw.save { background: var(--accent-primary); }
-.sw.income { background: var(--bg-surface); border: 1px solid var(--border-hairline); }
 .sw.budget { background: #C9C2B4; }
 .sw.actual { background: var(--accent-primary); }
-.donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.donut-wrap .donut { width: 130px; height: 130px; }
-.donut-total { font-family: var(--font-display); font-size: 24px; font-weight: 700; fill: var(--text-primary); }
-.donut-label { font-size: 12px; fill: var(--text-secondary); }
-.donut-legend { list-style: none; margin: 2px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: 1fr; gap: 2px 0; font-size: 12px; }
+.donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.donut-wrap .donut { width: 156px; height: 156px; }
+.donut-total { font-family: var(--font-display); font-size: 30px; font-weight: 700; fill: var(--text-primary); }
+.donut-label { font-size: 17px; fill: #4B5563; }
+.donut-legend { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: 1fr; gap: 0; font-size: 12px; }
 .donut-legend li { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .lg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -229,7 +253,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
   text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
   color: var(--text-secondary); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border-hairline);
 }
-.ledger td { padding: 10px; border-bottom: 1px solid var(--bg-subtle); vertical-align: middle; }
+.ledger td { padding: 10px 8px; border-bottom: 1px solid var(--bg-subtle); vertical-align: middle; }
+.ledger td.acct { white-space: nowrap; }
+/* The row being edited in the drawer: sage tint + a 3px forest-green
+   bar on its left edge (inset shadow so the row never shifts). */
+.ledger tr.row-editing td { background: #EDF4F0; }
+.ledger tr.row-editing td:first-child { box-shadow: inset 3px 0 0 #144332; }
 .ledger tr:last-child td { border-bottom: 0; }
 .ledger .num { text-align: right; white-space: nowrap; font-weight: 600; }
 .ledger .num.income { color: var(--status-positive); }
@@ -250,8 +279,13 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .summary-strip { display: flex; flex-wrap: wrap; gap: 8px 24px; background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-card); padding: 12px 20px; font-size: 13.5px; color: var(--text-secondary); }
 .summary-strip strong { color: var(--text-primary); }
 .filters { display: flex; flex-direction: column; gap: 12px; }
+.filter-search { flex: 1; min-width: 0; }
 .filter-search input { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--border-hairline); border-radius: var(--radius-control); background: var(--bg-surface); }
 .filter-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.filter-row-top { align-items: stretch; }
+.filter-row-top .btn { flex: none; }
+.filter-selects { flex-wrap: nowrap; }
+.filter-row.filter-selects select { flex: 1 1 0; min-width: 0; }
 .filter-row label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
 .filter-row select { min-height: 44px; padding: 8px 10px; border: 1px solid var(--border-hairline); border-radius: var(--radius-control); background: var(--bg-surface); min-width: 150px; }
 
@@ -262,11 +296,15 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .master-sub { color: var(--text-secondary); font-size: 12.5px; margin-top: 10px; }
 .env-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
 .env-card { display: flex; flex-direction: column; gap: 12px; }
-.env-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-.env-head > div { min-width: 0; flex: 1 1 110px; }
+/* Fixed 2-row header, 60px tall on every card: icon + title (1–2 lines)
+   + transactions link on the left, status pill pinned top-right, never
+   wrapping under the title — so $X of $Y and the progress bar sit at the
+   exact same Y across every card in a row. */
+.env-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: nowrap; height: 60px; min-height: 60px; }
+.env-head > div { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
 .env-head h3 { line-height: 1.25; }
 .env-icon { width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.env-head .pill { margin-left: auto; }
+.env-head .pill { margin-left: auto; flex-shrink: 0; }
 .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .pill.over { background: var(--danger-tint); color: var(--status-danger); }
 .pill.target { background: var(--accent-tint); color: var(--status-positive); }
@@ -353,7 +391,20 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 
 /* ---------- phone ---------- */
 @media (max-width: 959px) {
-  .content { margin: 0; padding: 16px 16px 96px; }
+  .content { margin: 0; padding: 12px 16px 96px; }
+  #view { gap: 8px; }
+  .card { padding: 10px 14px; }
+  .card > h2 { margin-bottom: 6px; }
+  /* On phones the 5 selects wrap 2-per-row instead of one 750px strip. */
+  .filter-selects { flex-wrap: wrap; }
+  .filter-selects select { flex: 1 1 140px; }
+  /* Tighten the mobile overview stack so the 5th budget row (Dining &
+     Coffee, 130.8%) clears the bottom tab bar: trims above it add up to
+     ~30px (content/view/kpi gaps, cashflow + legend margins, bar gaps,
+     card padding + heading margin). */
+  .cashflow { margin-bottom: 4px; }
+  .cf-legend { margin-top: 4px; }
+  .bbar-list { gap: 0; }
   /* Compact phone top bar: brand + month pill + Add only; the five nav
      tabs live in the bottom tab bar, so .top-nav stays hidden here. */
   .topbar {
@@ -378,9 +429,9 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
   }
   .tabbar a.active { color: var(--accent-primary); }
   /* Phone hero: full-width savings hero above a compact 3-column strip. */
-  .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .kpi.hero { grid-column: 1 / -1; }
-  .kpi-grid .kpi { padding: 14px 14px 12px; }
+  .kpi-grid .kpi { padding: 12px 14px 10px; }
   .kpi-grid .kpi .kpi-value { font-size: 22px; }
   .kpi.hero .kpi-value { font-size: 27px; }
   .kpi-grid .kpi .kpi-label { font-size: 11px; }
@@ -414,7 +465,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 }
 @media (max-width: 420px) {
   .kpi-value { font-size: 21px; }
-  .kpi-grid .kpi { padding: 12px 10px 10px; }
+  .kpi-grid .kpi { padding: 10px 10px 8px; }
   .kpi-grid .kpi .kpi-value { font-size: 17px; }
   .kpi.hero .kpi-value { font-size: 26px; }
   .page-actions { width: 100%; }
