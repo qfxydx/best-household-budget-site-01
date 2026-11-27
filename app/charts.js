@@ -53,7 +53,9 @@ HL.charts.budgetBars = function (stats) {
     var fillPct = Math.min(c.pct, 100);
     var overPct = c.pct > 100 ? Math.min(c.pct - 100, 40) : 0;
     var overW = overPct > 0 ? overPct / 1.4 : 0;
-    var fillClass = c.status === "over" ? "bar-fill over" : (c.pct >= 85 ? "bar-fill warn" : "bar-fill");
+    // Amber is only a near-limit warning (variable categories at 85–99%);
+    // on-target fixed bills get the soft sage, terracotta stays for over.
+    var fillClass = c.status === "over" ? "bar-fill over" : (c.status === "target" ? "bar-fill target" : (c.pct >= 85 ? "bar-fill warn" : "bar-fill"));
     var statusText = c.status === "over" ? "Over by " + HL.money(-c.variance) : (c.status === "target" ? "On target" : HL.money(c.variance) + " left");
     return '<div class="bbar-row">' +
       '<div class="bbar-head"><span class="bbar-name"><span class="dot" style="background:' + c.color + '"></span>' + HL.escapeHtml(c.name) + '</span>' +

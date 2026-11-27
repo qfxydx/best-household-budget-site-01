@@ -1,6 +1,6 @@
 // HearthLedger bootstrap — loads the stored state (or the canonical seed),
 // starts the hash router, and wires the shell buttons that live outside
-// the routed view (sidebar / top-bar Add buttons).
+// the routed view (top-bar Add buttons).
 window.HL = window.HL || {};
 
 HL.init = function () {
@@ -11,7 +11,7 @@ HL.init = function () {
     }, 100);
   }
   HL.ui.updateShell();
-  // Shell Add buttons (sidebar + phone top bar) live outside #view.
+  // Shell Add buttons (top bar) live outside #view.
   document.querySelectorAll("[data-action='add-tx']").forEach(function (btn) {
     btn.addEventListener("click", function () { HL.ui.openTxModal(null); });
   });

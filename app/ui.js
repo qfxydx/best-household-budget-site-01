@@ -101,6 +101,9 @@ HL.ui = {
     overlay.addEventListener("mousedown", function (e) { if (e.target === overlay) HL.ui.closeModal(); });
     document.body.appendChild(overlay);
     document.body.classList.add("modal-open");
+    // A drawer docks beside the shell on desktop (see styles.css) so the
+    // ledger's Amount column stays visible; centred modals don't shift it.
+    if (opts.drawer) document.body.classList.add("drawer-open");
     var first = body.querySelector("input, select, textarea, button");
     if (first) first.focus();
     this._escHandler = function (e) { if (e.key === "Escape") HL.ui.closeModal(); };
@@ -112,6 +115,7 @@ HL.ui = {
     var overlay = document.getElementById("modal-overlay");
     if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
     document.body.classList.remove("modal-open");
+    document.body.classList.remove("drawer-open");
     if (this._escHandler) { document.removeEventListener("keydown", this._escHandler); this._escHandler = null; }
   },
 
@@ -460,8 +464,9 @@ HL.views.overview = function () {
   var h = HL.store.state.household;
   var header =
     '<div class="page-head"><div><h1>' + HL.escapeHtml(h.monthLabel) + ' Overview</h1>' +
-    '<p class="page-sub">' + HL.escapeHtml(h.name) + ' \u00b7 ' + HL.money(t.budgetRemaining) + ' under budget</p></div>' +
-    '<div class="page-actions"><button class="btn secondary" type="button" data-action="export-json">Export</button></div></div>';
+    '<p class="page-sub">' + HL.escapeHtml(h.name) + ' \u00b7 ' + HL.money(t.budgetRemaining) + ' under budget</p></div></div>';
+  // Export lives in Settings now (Data & Backups); the overview header
+  // stays clean so the mobile first screen holds the three budget bars.
   if (t.txCount === 0) {
     return header +
       '<div class="kpi-grid">' + HL.views._kpiCards(t) + '</div>' +
@@ -495,9 +500,8 @@ HL.views.overview = function () {
 HL.views._kpiCards = function (t) {
   var goal = HL.store.state.household.savingsGoal || 0;
   var delta = HL.moneySigned(t.goalDelta);
-  var card1 = '<div class="kpi hero"><div class="kpi-hero-main"><span class="kpi-label">Net Savings</span><span class="kpi-value">' + HL.money(t.savings) + '</span>' +
-    '<span class="kpi-meta">' + HL.pct(t.savingsRate, 2) + ' savings rate \u00b7 ' + delta + ' vs ' + HL.money(goal) + ' goal</span></div>' +
-    '<div class="kpi-hero-gauge">' + HL.charts.savingsGauge(t.spending, t.budgetTotal, t.budgetRemaining) + '</div></div>';
+  var card1 = '<div class="kpi hero"><span class="kpi-label">Net Savings</span><span class="kpi-value">' + HL.money(t.savings) + '</span>' +
+    '<span class="kpi-hero-pill">' + HL.pct(t.savingsRate, 2) + ' rate \u00b7 ' + delta + ' vs goal</span></div>';
   var card2 = '<div class="kpi"><span class="kpi-label">Total Income</span><span class="kpi-value">' + HL.money(t.income) + '</span><span class="kpi-meta">' + t.incomeCount + ' deposits</span><span class="kpi-sub">Salaries + $400 freelance</span></div>';
   var card3 = '<div class="kpi"><span class="kpi-label">Total Spent</span><span class="kpi-value">' + HL.money(t.spending) + '</span><span class="kpi-meta">' + HL.pct(t.budgetUsedPct) + ' of budget</span><span class="kpi-sub">' + t.expenseCount + ' expenses</span></div>';
   var card4 = '<div class="kpi"><span class="kpi-label">Budget Remaining</span><span class="kpi-value ' + (t.budgetRemaining < 0 ? "neg" : "pos") + '">' + HL.money(t.budgetRemaining) + '</span><span class="kpi-meta">' + (t.budgetRemaining < 0 ? "Over budget" : "Under budget") + '</span><span class="kpi-sub">of ' + HL.money(t.budgetTotal) + ' planned</span></div>';
@@ -505,8 +509,11 @@ HL.views._kpiCards = function (t) {
 };
 
 // One compact row for the Recent Transactions panel on Overview.
+// Each merchant carries its 6px category-colour dot (income: forest green).
 HL.views._recentRow = function (tx) {
-  return '<li><span class="r-date">' + HL.shortDate(tx.date) + '</span><span class="r-desc">' + HL.escapeHtml(tx.description) + '</span><span class="r-amt ' + tx.type + '">' + (tx.type === "income" ? "+" : "\u2212") + HL.money(tx.amount) + '</span></li>';
+  var cat = tx.categoryId ? HL.store.categoryById(tx.categoryId) : null;
+  var color = cat ? cat.color : "#1E6F4C";
+  return '<li><span class="r-date">' + HL.shortDate(tx.date) + '</span><span class="dot" style="background:' + color + '"></span><span class="r-desc">' + HL.escapeHtml(tx.description) + '</span><span class="r-amt ' + tx.type + '">' + (tx.type === "income" ? "+" : "\u2212") + HL.money(tx.amount) + '</span></li>';
 };
 
 HL.views.transactions = function () {
@@ -565,7 +572,9 @@ HL.views.budgets = function () {
     '<p class="master-sub">' + HL.money(t.budgetRemaining) + ' remaining \u00b7 pacing tick marks Nov 27 (day 27 of 30)</p></section>';
   var cards = stats.map(function (c) {
     var pct = Math.min(c.pct, 100);
-    var fillClass = c.status === "over" ? "bar-fill over" : (c.pct >= 85 ? "bar-fill warn" : "bar-fill");
+    // Amber is only a near-limit warning (variable categories at 85–99%);
+    // on-target fixed bills get the soft sage, terracotta stays for over.
+    var fillClass = c.status === "over" ? "bar-fill over" : (c.status === "target" ? "bar-fill target" : (c.pct >= 85 ? "bar-fill warn" : "bar-fill"));
     var pill = c.status === "over" ? '<span class="pill over">Over Budget</span>' : (c.status === "target" ? '<span class="pill target">On Target</span>' : '<span class="pill under">Under Budget</span>');
     var variance = c.status === "over" ? HL.money(c.variance) + " over" : (c.status === "target" ? "Exactly on target" : HL.money(c.variance) + " left");
     var budgetCell = HL.ui.editingBudget === c.id

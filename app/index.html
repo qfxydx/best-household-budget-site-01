@@ -15,30 +15,19 @@
 </head>
 <body>
 <div class="shell">
-  <aside class="sidebar" aria-label="Primary">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/></svg></span>
-      <span class="brand-name">HearthLedger</span>
-      <span class="brand-sub" data-shell-name>Morales-Chen Household</span>
-    </div>
-    <nav class="side-nav" aria-label="Sections">
+  <header class="topbar">
+    <span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/></svg></span>
+    <span class="brand-name">HearthLedger</span>
+    <nav class="top-nav" aria-label="Sections">
       <a href="#overview" data-route="overview">Overview</a>
       <a href="#transactions" data-route="transactions">Transactions</a>
       <a href="#budgets" data-route="budgets">Budgets</a>
       <a href="#reports" data-route="reports">Reports</a>
       <a href="#settings" data-route="settings">Settings</a>
     </nav>
-    <div class="side-foot">
-      <span class="month-pill" data-shell-month>November 2026</span>
-      <button class="btn primary block" type="button" data-action="add-tx">+ Add Transaction</button>
-    </div>
-  </aside>
-
-  <header class="topbar">
-    <span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/></svg></span>
-    <span class="brand-name">HearthLedger</span>
     <span class="month-pill" data-shell-month>November 2026</span>
-    <button class="btn primary mini" type="button" data-action="add-tx">+ Add</button>
+    <button class="btn primary add-desktop" type="button" data-action="add-tx">+ Add Transaction</button>
+    <button class="btn primary mini add-mobile" type="button" data-action="add-tx">+ Add</button>
   </header>
 
   <main class="content">
